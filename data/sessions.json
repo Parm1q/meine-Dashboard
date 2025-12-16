@@ -1,0 +1,58 @@
+{
+  "24295b17ac8efb90f3c1626f35d3152d5d8ff878": {
+    "username": "admin",
+    "role": "admin"
+  },
+  "d91455cf9b404f7049dfed547846f190bdc73071": {
+    "username": "admin",
+    "role": "admin"
+  },
+  "5d66293992477d69da47936162b84813cd1537c1": {
+    "username": "lehrer",
+    "role": "lehrer"
+  },
+  "bd69823ae9c55765103e2950e57cc98f4f310240": {
+    "username": "schueler",
+    "role": "schueler"
+  },
+  "067516d78f0a6bbb623d13c911213fc9d22d8c3c": {
+    "username": "lehrer",
+    "role": "lehrer"
+  },
+  "ea7f1c4d1155a3a37dedc13970e797e739f90678": {
+    "username": "schueler",
+    "role": "schueler"
+  },
+  "e84527f719caa87d77914993524322facf6d29fc": {
+    "username": "admin",
+    "role": "admin"
+  },
+  "93434af47ea7e2da87b72cd4a4ef30450ecdb39d": {
+    "username": "lehrer",
+    "role": "lehrer"
+  },
+  "92ef9e5ff529d6b82ae013c967e240eccb2d5ce5": {
+    "username": "schueler",
+    "role": "schueler"
+  },
+  "23ef596ddea717c4d2e3573aaf1226b4c5548345": {
+    "username": "admin",
+    "role": "admin"
+  },
+  "8f34212e370e62616aabfb2cd76a846e0b3b2fad": {
+    "username": "admin",
+    "role": "admin"
+  },
+  "c36816fa5d4902a3c181eb2894cfc0f1e52f6890": {
+    "username": "lehrer",
+    "role": "lehrer"
+  },
+  "a8e26299c354faefa2dd9cdbe43180c41da87d62": {
+    "username": "schueler",
+    "role": "schueler"
+  },
+  "bf8e147d6d7c482e403c59055a6c3ea17739644a": {
+    "username": "admin",
+    "role": "admin"
+  }
+}

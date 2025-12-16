@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="/socket.io/socket.io.js"></script>
+<style>
+/* ... (Style-Definitionen wie zuvor) ... */
+body { background:#0f1724; color:#e6f8f2; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+h2 { color:#7fffd4; border-bottom:1px solid rgba(127,255,212,0.25); padding-bottom:8px; }
+.nav { display:flex; background:transparent; border-bottom:1px solid rgba(255,255,255,0.04); gap:8px; padding:8px; }
+.nav button{ flex:1; padding:12px; background:transparent; color:#cdece3; border:1px solid transparent; font-size:15px; cursor:pointer; border-radius:8px; }
+.nav button.active{ background:linear-gradient(90deg,#065f46,#0ea5a3); color:#001218; font-weight:600; box-shadow:0 6px 18px rgba(14,165,163,0.12); }
+.tab{ display:none; padding:20px; }
+table{ width:100%; border-collapse:collapse; margin-top:15px; font-size:14px; background:transparent; }
+th,td{ border-bottom:1px solid rgba(255,255,255,0.04); padding:12px 8px; }
+tr{ transition:background .15s ease; }
+tr:hover{ background:rgba(14,165,163,0.03); }
+button.action{ padding:6px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:inherit; cursor:pointer; }
+button.action:hover{ transform:translateY(-1px); }
+#chat-box{ height:300px; overflow-y:auto; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.03); padding:10px; border-radius:8px; }
+.todo-item{ border-radius:8px; padding:12px; margin-top:8px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.03); }
+.priority-high{ color:#ff7b7b; font-weight:600; }
+.priority-medium{ color:#ffd580; font-weight:600; }
+.priority-low{ color:#7ef6a6; font-weight:600; }
+.form-input{ padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit; }
+.btn-small{ padding:6px 10px; border-radius:8px; }
+#login-page{ display:flex; align-items:center; justify-content:center; min-height:100vh; }
+.login-box{ background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); border-radius:12px; padding:40px; max-width:350px; }
+.login-box h1{ color:#7fffd4; text-align:center; margin-bottom:30px; }
+.login-box input{ width:100%; margin-bottom:12px; }
+.login-box button{ width:100%; padding:10px; background:linear-gradient(90deg,#065f46,#0ea5a3); border:none; border-radius:8px; color:#001218; font-weight:600; cursor:pointer; }
+.login-box button:hover{ opacity:0.9; }
+#dashboard{ display:none; }
+#dashboard.visible{ display:block; }
+</style>
+</head>
+<body>
+
+<div id="login-page">
+  <div class="login-box">
+    <h1>🔐 Anmelden</h1>
+    <input id="login-username" class="form-input" placeholder="Benutzername">
+    <input id="login-password" class="form-input" placeholder="Passwort" type="password">
+    <button onclick="login()">Anmelden</button>
+  </div>
+</div>
+
+<div id="dashboard">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,255,255,0.01);border-bottom:1px solid rgba(255,255,255,0.04)">
+  <div style="font-weight:600">Dashboard</div>
+  <div id="auth-area" style="display:flex;gap:8px;align-items:center"></div>
+</div>
+
+<div class="nav">
+<button id="nav-vm" class="active" onclick="openTab('vm',event)">🖥️ VMs</button>
+<button id="nav-firewall" onclick="openTab('firewall',event)">🔥 Firewall</button>
+<button id="nav-chat" onclick="openTab('chat',event)">💬 Chat</button>
+<button id="nav-todo" onclick="openTab('todo',event)">📋 Todos</button>
+<button id="nav-monitoring" onclick="openTab('monitoring',event)">📊 Monitoring</button>
+<button id="nav-db" onclick="openTab('db',event)">🗄️ DB Manager</button>
+</div>
+
+<div id="vm" class="tab" style="display:block;">
+<h2>Virtuelle Maschinen</h2>
+<table id="vm-table"><tr><th>Name</th><th>Status</th><th>Letztes Datum</th><th>Aktionen</th></tr></table>
+</div>
+
+<div id="firewall" class="tab">
+<h2>Firewall</h2>
+<div id="fw-controls">
+    <input id="fw-port" class="form-input" placeholder="Port eingeben">
+    <button class="action btn-small" onclick="openPort()">Öffnen</button>
+    <button class="action btn-small" onclick="closePort()">Schließen</button>
+</div>
+<h3>Offene Ports</h3>
+<table id="fw-table"><tr><th>Port</th><th>Server</th><th>Aktionen</th></tr></table>
+
+<h3>Firewall-Regeln</h3>
+<div id="fw-rules-area">
+    <div id="fw-rule-form" style="margin-bottom:10px">
+        <select id="rule-action" class="form-input" style="width:120px;display:inline-block">
+            <option value="allow">allow</option>
+            <option value="deny">deny</option>
+        </select>
+        <input id="rule-port" class="form-input" placeholder="Port" style="width:120px;display:inline-block;margin-left:8px">
+        <input id="rule-src" class="form-input" placeholder="Quelle (z.B. 0.0.0.0/0)" style="width:200px;display:inline-block;margin-left:8px">
+        <input id="rule-proto" class="form-input" placeholder="proto" value="tcp" style="width:100px;display:inline-block;margin-left:8px">
+        <input id="rule-note" class="form-input" placeholder="Notiz" style="width:200px;display:inline-block;margin-left:8px">
+        <button class="action btn-small" onclick="addRule()" style="margin-left:8px">Regel hinzufügen</button>
+    </div>
+    <table id="fw-rules-table"><tr><th>ID</th><th>Action</th><th>Port</th><th>Src</th><th>Proto</th><th>Note</th><th>Aktionen</th></tr></table>
+</div>
+</div>
+
+<div id="chat" class="tab">
+<h2>Chat</h2>
+<div id="chat-box"></div>
+<input id="username" class="form-input" placeholder="Name">
+<input id="message" class="form-input" placeholder="Nachricht">
+<button class="action btn-small" onclick="sendMsg()">Senden</button>
+</div>
+
+<div id="todo" class="tab">
+<h2>Todo-Manager</h2>
+<input id="task" class="form-input" placeholder="Aufgabe">
+<input id="assignedTo" class="form-input" placeholder="Wer macht">
+<input id="deadline" class="form-input" type="date">
+<select id="priority" class="form-input">
+<option value="low">Niedrig</option>
+<option value="medium">Mittel</option>
+<option value="high">Hoch</option>
+</select>
+<button class="action btn-small" onclick="addTodo()">Hinzufügen</button>
+<div id="todo-list"></div>
+</div>
+
+<div id="monitoring" class="tab">
+<h2>System Monitoring (Host)</h2>
+<div>CPU: <progress id="cpu-bar" value="0" max="100" style="width:200px;"></progress> <span id="cpu-text">0%</span></div>
+<div>RAM: <progress id="ram-bar" value="0" max="100" style="width:200px;"></progress> <span id="ram-text">0%</span></div>
+<div>Disk: <progress id="disk-bar" value="0" max="100" style="width:200px;"></progress> <span id="disk-text">0%</span></div>
+<div id="ram-warning" style="color:#ff7b7b;font-weight:600;display:none;">⚠️ RAM usage > 90%!</div>
+
+<h3>VM Resources</h3>
+<div id="vm-resources"></div>
+</div>
+
+<div id="db" class="tab">
+<h2>Datenbank-Manager</h2>
+<p>Hier können Sie die gespeicherten Daten einsehen (nur für Admins).</p>
+<div id="db-content"></div>
+</div>
+
+</div>
+
+<script>
+function openTab(tab,event){
+    document.querySelectorAll(".tab").forEach(t=>t.style.display="none");
+    document.getElementById(tab).style.display="block";
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+    event.target.classList.add("active");
+}
+const socket=io();
+
+let currentAuth = { user: null, token: null };
+
+function saveAuth(){
+    if(currentAuth && currentAuth.token){
+        localStorage.setItem('authToken', currentAuth.token);
+        localStorage.setItem('authUser', JSON.stringify(currentAuth.user));
+    } else {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('authUser');
+    }
+}
+function loadAuth(){
+    const token = localStorage.getItem('authToken');
+    const user = localStorage.getItem('authUser');
+    if(token && user){
+        try{ currentAuth.token = token; currentAuth.user = JSON.parse(user); }catch(e){ currentAuth = {user:null,token:null}; }
+    }
+}
+function checkAccess(allowedRoles) {
+    if (!currentAuth.user) return false;
+    return allowedRoles.includes(currentAuth.user.role);
+}
+function renderAuth(){
+    const root = document.getElementById('auth-area');
+    root.innerHTML = '';
+    if(currentAuth.user){
+        const span = document.createElement('div');
+        span.style.color = 'rgba(255,255,255,0.9)';
+        span.textContent = `Angemeldet: ${currentAuth.user.username} (${currentAuth.user.role})`;
+        root.appendChild(span);
+        const btn = document.createElement('button');
+        btn.className = 'action btn-small';
+        btn.textContent = 'Abmelden';
+        btn.onclick = logout;
+        root.appendChild(btn);
+        
+        document.getElementById('nav-db').style.display = currentAuth.user.role === 'admin' ? 'block' : 'none';
+        
+    } else {
+        document.getElementById('login-page').style.display = 'flex';
+        document.getElementById('dashboard').classList.remove('visible');
+    }
+}
+
+async function login(){
+    const username = document.getElementById('login-username').value;
+    const password = document.getElementById('login-password').value;
+    const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if(res.ok){
+        currentAuth.token = data.token;
+        currentAuth.user = data.user;
+        saveAuth();
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('dashboard').classList.add('visible');
+        renderAuth();
+        loadVMs();
+        loadFirewallPorts();
+        loadFirewallRules();
+    } else {
+        alert('Anmeldung fehlgeschlagen: ' + data.error);
+    }
+}
+
+async function logout(){
+    await fetch('/logout', { method: 'POST' });
+    currentAuth = { user: null, token: null };
+    saveAuth();
+    renderAuth();
+    document.getElementById('login-page').style.display = 'flex';
+    document.getElementById('dashboard').classList.remove('visible');
+    document.getElementById('vm-table').innerHTML = '<tr><th>Name</th><th>Status</th><th>Letztes Datum</th><th>Aktionen</th></tr>';
+    document.getElementById('fw-rules-table').innerHTML = '<tr><th>ID</th><th>Action</th><th>Port</th><th>Src</th><th>Proto</th><th>Note</th><th>Aktionen</th></tr>';
+}
+
+function getHeaders(){
+    return { 
+        'Content-Type': 'application/json', 
+        'Authorization': currentAuth.token ? `Bearer ${currentAuth.token}` : ''
+    };
+}
+
+// --- VM Management ---
+async function loadVMs() {
+    const table = document.getElementById('vm-table');
+    const res = await fetch('/vms', { headers: getHeaders() });
+    const vms = await res.json();
+
+    table.innerHTML = '<tr><th>Name</th><th>Status</th><th>Letztes Datum</th><th>Aktionen</th></tr>';
+    
+    // Berechtigungsprüfungen
+    const canStartStop = checkAccess(['admin', 'lehrer']);
+    const canBackup = checkAccess(['admin']); // Nur Admin
+    const canDeleteBackup = checkAccess(['admin']); // Nur Admin
+
+    vms.forEach(vm => {
+        const row = table.insertRow();
+        row.insertCell().textContent = vm.name;
+        row.insertCell().textContent = vm.running ? 'Running 🟢' : 'Stopped 🔴';
+        row.insertCell().textContent = vm.lastDate;
+        
+        const actionsCell = row.insertCell();
+        
+        if(canStartStop){
+            const startBtn = document.createElement('button');
+            startBtn.className = 'action btn-small';
+            startBtn.textContent = 'Start';
+            startBtn.onclick = () => actionVM(vm.name, 'start');
+            actionsCell.appendChild(startBtn);
+
+            const stopBtn = document.createElement('button');
+            stopBtn.className = 'action btn-small';
+            stopBtn.textContent = 'Stop';
+            stopBtn.onclick = () => actionVM(vm.name, 'stop');
+            actionsCell.appendChild(stopBtn);
+        }
+        
+        if(canBackup){ // Nur Admin darf Backup erstellen
+            const backupBtn = document.createElement('button');
+            backupBtn.className = 'action btn-small';
+            backupBtn.textContent = 'Backup';
+            backupBtn.onclick = () => actionVM(vm.name, 'backup');
+            actionsCell.appendChild(backupBtn);
+        }
+
+        if (canDeleteBackup) { // Nur Admin darf Backup löschen
+            const deleteBackupBtn = document.createElement('button');
+            deleteBackupBtn.className = 'action btn-small';
+            deleteBackupBtn.textContent = 'Delete Backup';
+            deleteBackupBtn.onclick = () => actionVM(vm.name, 'delete_backup');
+            actionsCell.appendChild(deleteBackupBtn);
+        }
+        
+        if (!canStartStop && !canBackup && !canDeleteBackup) {
+            actionsCell.textContent = '-';
+        }
+    });
+}
+
+async function actionVM(name, action) {
+    let url = `/vm/${action}/${encodeURIComponent(name)}`;
+    let method = 'POST';
+    if(action === 'delete_backup') {
+        url = `/vm/backup/${encodeURIComponent(name)}`;
+        method = 'DELETE';
+    }
+    
+    const res = await fetch(url, { method: method, headers: getHeaders() });
+    if (res.ok) {
+        alert(`${action} für ${name} erfolgreich!`);
+        loadVMs(); 
+    } else if(res.status === 403) {
+        alert('Nicht autorisiert. Sie benötigen Admin Rechte für diese Aktion.');
+    } else {
+        alert(`${action} für ${name} fehlgeschlagen. (Status: ${res.status})`);
+    }
+}
+
+
+// --- Firewall Management ---
+async function loadFirewallPorts() {
+    const table = document.getElementById('fw-table');
+    const res = await fetch('/firewall', { headers: getHeaders() });
+    const ports = await res.json();
+    
+    table.innerHTML = '<tr><th>Port</th><th>Server</th><th>Aktionen</th></tr>';
+    const canManage = checkAccess(['admin', 'lehrer']); // Admin und Lehrer dürfen Ports öffnen/schließen
+
+    // Verstecke die Eingabefelder und Buttons für Schüler
+    document.getElementById('fw-controls').style.display = canManage ? 'block' : 'none';
+
+    ports.forEach(p => {
+        const row = table.insertRow();
+        row.insertCell().textContent = p.port;
+        row.insertCell().textContent = p.server;
+        const actionsCell = row.insertCell();
+        
+        if(canManage){
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'action btn-small';
+            closeBtn.textContent = 'Schließen';
+            closeBtn.onclick = () => closePort(p.port);
+            actionsCell.appendChild(closeBtn);
+        } else {
+            actionsCell.textContent = '-';
+        }
+    });
+}
+
+async function openPort(port = null) {
+    if (!checkAccess(['admin', 'lehrer'])) return alert('Nicht autorisiert.');
+    if (!port) port = document.getElementById('fw-port').value;
+    if (!port) return alert('Bitte Port eingeben');
+    const res = await fetch(`/firewall/open/${encodeURIComponent(port)}`, { method: 'POST', headers: getHeaders() });
+    if (res.ok) {
+        alert(`Port ${port} geöffnet.`);
+        loadFirewallPorts();
+    } else if(res.status === 403) {
+        alert('Nicht autorisiert.');
+    } else {
+        alert(`Fehler beim Öffnen von Port ${port}.`);
+    }
+}
+
+async function closePort(port = null) {
+    if (!checkAccess(['admin', 'lehrer'])) return alert('Nicht autorisiert.');
+    if (!port) port = document.getElementById('fw-port').value;
+    if (!port) return alert('Bitte Port eingeben');
+    const res = await fetch(`/firewall/close/${encodeURIComponent(port)}`, { method: 'POST', headers: getHeaders() });
+    if (res.ok) {
+        alert(`Port ${port} geschlossen.`);
+        loadFirewallPorts();
+    } else if(res.status === 403) {
+        alert('Nicht autorisiert.');
+    } else {
+        alert(`Fehler beim Schließen von Port ${port}.`);
+    }
+}
+
+async function loadFirewallRules() {
+    const table = document.getElementById('fw-rules-table');
+    const formArea = document.getElementById('fw-rule-form');
+    const canSeeRules = checkAccess(['admin', 'lehrer']); // Admin und Lehrer dürfen sehen
+    const canAddDelete = checkAccess(['admin']); // Nur Admin darf hinzufügen/löschen
+
+    if (!canSeeRules) {
+        table.innerHTML = '<tr><td colspan="7">Nicht autorisiert, Regeln anzuzeigen.</td></tr>';
+        formArea.style.display = 'none';
+        return;
+    }
+    
+    // Formularbereich zum Hinzufügen/Löschen nur für Admin sichtbar
+    formArea.style.display = canAddDelete ? 'block' : 'none'; 
+
+    const res = await fetch('/firewall/rules', { headers: getHeaders() });
+    const rules = await res.json();
+    
+    table.innerHTML = '<tr><th>ID</th><th>Action</th><th>Port</th><th>Src</th><th>Proto</th><th>Note</th><th>Aktionen</th></tr>';
+
+    rules.forEach(r => {
+        const row = table.insertRow();
+        row.insertCell().textContent = r.id;
+        row.insertCell().textContent = r.action;
+        row.insertCell().textContent = r.port;
+        row.insertCell().textContent = r.src;
+        row.insertCell().textContent = r.proto;
+        row.insertCell().textContent = r.note;
+        
+        const actionsCell = row.insertCell();
+        
+        if (canAddDelete) {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'action btn-small';
+            delBtn.textContent = 'Löschen';
+            delBtn.onclick = () => deleteRule(r.id);
+            actionsCell.appendChild(delBtn);
+        } else {
+            actionsCell.textContent = '-';
+        }
+    });
+}
+
+async function addRule() {
+    if (!checkAccess(['admin'])) return alert('Nicht autorisiert.');
+    const rule = {
+        action: document.getElementById('rule-action').value,
+        port: document.getElementById('rule-port').value,
+        src: document.getElementById('rule-src').value,
+        proto: document.getElementById('rule-proto').value,
+        note: document.getElementById('rule-note').value,
+    };
+    
+    if (!rule.port || !rule.action) return alert('Port und Action sind erforderlich.');
+
+    const res = await fetch('/firewall/rules', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify(rule)
+    });
+    if (res.ok) {
+        alert('Regel erfolgreich hinzugefügt.');
+        loadFirewallRules();
+    } else if(res.status === 403) {
+        alert('Nicht autorisiert.');
+    } else {
+        alert('Fehler beim Hinzufügen der Regel.');
+    }
+}
+
+async function deleteRule(id) {
+    if (!checkAccess(['admin'])) return alert('Nicht autorisiert.');
+    if (!confirm('Sicher, dass Sie Regel ' + id + ' löschen wollen?')) return;
+    const res = await fetch(`/firewall/rules/${id}`, { method: 'DELETE', headers: getHeaders() });
+    if (res.status === 204) {
+        alert('Regel gelöscht.');
+        loadFirewallRules();
+    } else if(res.status === 403) {
+        alert('Nicht autorisiert.');
+    } else {
+        alert('Fehler beim Löschen der Regel.');
+    }
+}
+
+
+// --- Chat ---
+function sendMsg() {
+    const user = document.getElementById('username').value || currentAuth.user?.username || 'Guest';
+    const msg = document.getElementById('message').value;
+    if (msg) {
+        socket.emit('chat', `${user}: ${msg}`);
+        document.getElementById('message').value = '';
+    }
+}
+
+socket.on('chat', msg => {
+    const chatBox = document.getElementById('chat-box');
+    const p = document.createElement('p');
+    p.textContent = msg;
+    chatBox.appendChild(p);
+    chatBox.scrollTop = chatBox.scrollHeight;
+});
+
+// --- Todos ---
+function renderTodos(todosList) {
+    const list = document.getElementById('todo-list');
+    list.innerHTML = '';
+    
+    const canDelete = checkAccess(['admin', 'lehrer']);
+
+    todosList.sort((a, b) => {
+        const pOrder = { high: 3, medium: 2, low: 1 };
+        return pOrder[b.priority] - pOrder[a.priority];
+    });
+
+    todosList.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'todo-item';
+        div.innerHTML = `
+            <div>
+                <strong>${t.task}</strong>
+                <span class="priority-${t.priority}">[${t.priority.toUpperCase()}]</span>
+            </div>
+            <div>Zugewiesen: ${t.assignedTo} | Deadline: ${t.deadline} | Status: 
+                <select onchange="updateTodoStatus(${t.id}, this.value)" class="form-input" style="width:100px;display:inline-block">
+                    <option value="open" ${t.status === 'open' ? 'selected' : ''}>Offen</option>
+                    <option value="progress" ${t.status === 'progress' ? 'selected' : ''}>In Arbeit</option>
+                    <option value="done" ${t.status === 'done' ? 'selected' : ''}>Erledigt</option>
+                </select>
+                ${canDelete ? `<button class="action btn-small" onclick="deleteTodo(${t.id})" style="margin-left:10px">Löschen</button>` : ''}
+            </div>
+        `;
+        list.appendChild(div);
+    });
+}
+
+async function loadTodos() {
+    const res = await fetch('/todos', { headers: getHeaders() });
+    const todosList = await res.json();
+    renderTodos(todosList);
+}
+
+async function addTodo() {
+    const newTodo = {
+        task: document.getElementById('task').value,
+        assignedTo: document.getElementById('assignedTo').value,
+        deadline: document.getElementById('deadline').value,
+        priority: document.getElementById('priority').value,
+    };
+    if (!newTodo.task || !newTodo.assignedTo) return alert('Aufgabe und Zuständigkeit sind erforderlich.');
+
+    const res = await fetch('/todos', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify(newTodo)
+    });
+    if (res.ok) {
+        document.getElementById('task').value = '';
+        document.getElementById('assignedTo').value = '';
+        document.getElementById('deadline').value = '';
+    } else if(res.status === 403) {
+        alert('Nicht autorisiert.');
+    }
+}
+
+async function updateTodoStatus(id, status) {
+    await fetch(`/todos/${id}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify({ status })
+    });
+}
+
+async function deleteTodo(id) {
+    if (!checkAccess(['admin', 'lehrer'])) return alert('Nicht autorisiert.');
+    if (!confirm('Sicher, dass Sie dieses Todo löschen wollen?')) return;
+    const res = await fetch(`/todos/${id}`, { method: 'DELETE', headers: getHeaders() });
+    if(res.status === 403) alert('Nicht autorisiert.');
+}
+
+socket.on("update", renderTodos);
+
+
+// --- Monitoring ---
+socket.on("system-update", data => {
+    document.getElementById("cpu-bar").value = data.cpu;
+    document.getElementById("cpu-text").textContent = `${data.cpu.toFixed(1)}%`;
+    document.getElementById("ram-bar").value = data.ram;
+    document.getElementById("ram-text").textContent = `${data.ram.toFixed(1)}%`;
+    document.getElementById("disk-bar").value = data.disk;
+    document.getElementById("disk-text").textContent = `${data.disk.toFixed(1)}%`;
+    document.getElementById("ram-warning").style.display = data.ram > 90 ? 'block' : 'none';
+});
+
+function updateVMResources(resources) {
+    const container = document.getElementById("vm-resources");
+    container.innerHTML = '<h3>Laufende VMs Ressourcen (Live-Daten)</h3>';
+    if (resources.length === 0) {
+        container.innerHTML += '<p>Keine VMs laufen.</p>';
+        return;
+    }
+
+    const table = document.createElement('table');
+    table.innerHTML = `
+        <tr>
+            <th>VM-Name</th>
+            <th>Konfig. CPUs</th>
+            <th>Konfig. RAM (MB)</th>
+            <th>Live CPU-Nutzung</th>
+            <th>Live RAM-Nutzung</th>
+            <th>Live Disk-Nutzung</th>
+        </tr>
+    `;
+
+    resources.forEach(vm => {
+        const row = table.insertRow();
+        row.insertCell().textContent = vm.name;
+        
+        const cpus = vm.cpusConfig && vm.cpusConfig > 0 ? vm.cpusConfig : '-';
+        const ram = vm.ramConfig && vm.ramConfig > 0 ? vm.ramConfig : '-';
+
+        row.insertCell().textContent = cpus;
+        row.insertCell().textContent = ram;
+
+        const liveCpu = vm.liveCpu || 0;
+        row.insertCell().innerHTML = `
+            <progress value="${liveCpu}" max="100" style="width:100px;"></progress> 
+            <span style="font-weight:600">${liveCpu.toFixed(1)}%</span>
+        `;
+        const liveRamUsage = vm.liveRamUsage || 0;
+        row.insertCell().innerHTML = `
+            <progress value="${liveRamUsage}" max="100" style="width:100px;"></progress> 
+            <span style="font-weight:600">${liveRamUsage.toFixed(1)}%</span>
+        `;
+        const liveDiskUsage = vm.liveDiskUsage || 0;
+        row.insertCell().innerHTML = `
+            <progress value="${liveDiskUsage}" max="100" style="width:100px;"></progress> 
+            <span style="font-weight:600">${liveDiskUsage.toFixed(1)}%</span>
+        `;
+    });
+    container.appendChild(table);
+}
+socket.on("vm-resources-update", updateVMResources);
+
+
+// --- DB Manager (Logs) ---
+async function loadLogs() {
+    const content = document.getElementById('db-content');
+    content.innerHTML = '';
+    
+    if (!checkAccess(['admin'])) {
+        content.innerHTML = '<p style="color:#ff7b7b">Zugriff verweigert. Nur Administratoren dürfen Logs einsehen.</p>';
+        return;
+    }
+    
+    const res = await fetch('/logs', { headers: getHeaders() });
+    if (res.status === 403) {
+        content.innerHTML = '<p style="color:#ff7b7b">Zugriff verweigert.</p>';
+        return;
+    }
+    const logs = await res.json();
+    
+    const table = document.createElement('table');
+    table.innerHTML = '<tr><th>Zeitstempel</th><th>Benutzer</th><th>Nachricht</th></tr>';
+    
+    logs.slice().reverse().forEach(log => {
+        const row = table.insertRow();
+        row.insertCell().textContent = new Date(log.timestamp).toLocaleString();
+        row.insertCell().textContent = log.user;
+        row.insertCell().textContent = log.message;
+    });
+    content.appendChild(table);
+}
+
+
+// --- Init on load ---
+loadAuth();
+if(currentAuth.user) {
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('dashboard').classList.add('visible');
+    renderAuth();
+    loadVMs();
+    loadFirewallPorts();
+    loadFirewallRules();
+    loadTodos();
+}
+
+document.getElementById('nav-vm').onclick = (e) => { openTab('vm', e); loadVMs(); };
+document.getElementById('nav-firewall').onclick = (e) => { openTab('firewall', e); loadFirewallPorts(); loadFirewallRules(); };
+document.getElementById('nav-todo').onclick = (e) => { openTab('todo', e); loadTodos(); };
+document.getElementById('nav-db').onclick = (e) => { openTab('db', e); loadLogs(); };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+[
+  {
+    "timestamp": "2025-12-15T08:47:22.203Z",
+    "user": "unknown",
+    "message": "VM ubuntulinux gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T08:47:31.654Z",
+    "user": "unknown",
+    "message": "VM Whonix-Workstation-Xfce gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T08:48:24.248Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T08:48:31.122Z",
+    "user": "admin",
+    "message": "VM Whonix-Workstation-Xfce gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T08:48:52.281Z",
+    "user": "admin",
+    "message": "Benutzer admin ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T08:49:04.656Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T08:49:16.274Z",
+    "user": "admin",
+    "message": "VM mansourehkali-Klon gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T09:01:22.297Z",
+    "user": "admin",
+    "message": "VM mansourehkali-Klon gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T09:01:37.628Z",
+    "user": "admin",
+    "message": "Benutzer admin ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:01:50.645Z",
+    "user": "schueler",
+    "message": "Benutzer schueler eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:02:06.917Z",
+    "user": "schueler",
+    "message": "Benutzer schueler ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:02:21.156Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:02:26.444Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:02:37.789Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:21:29.611Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T09:35:24.060Z",
+    "user": "admin",
+    "message": "Benutzer admin ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:35:49.044Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:36:16.220Z",
+    "user": "lehrer",
+    "message": "Todo 1 gelöscht"
+  },
+  {
+    "timestamp": "2025-12-15T09:36:25.780Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:36:40.100Z",
+    "user": "schueler",
+    "message": "Benutzer schueler eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:37:23.511Z",
+    "user": "schueler",
+    "message": "Todo hinzugefügt: start vm"
+  },
+  {
+    "timestamp": "2025-12-15T09:37:44.036Z",
+    "user": "schueler",
+    "message": "Benutzer schueler ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:37:53.915Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T09:38:00.892Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T09:38:16.796Z",
+    "user": "admin",
+    "message": "Todo 1 gelöscht"
+  },
+  {
+    "timestamp": "2025-12-15T10:03:13.072Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T10:03:52.341Z",
+    "user": "admin",
+    "message": "VM mansourehkali-Kali gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T10:12:06.548Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T10:13:40.323Z",
+    "user": "admin",
+    "message": "Benutzer admin ausgeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:13:52.397Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:22:17.245Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T10:34:37.822Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:42:27.079Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:43:03.066Z",
+    "user": "schueler",
+    "message": "Benutzer schueler eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:43:33.507Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:43:46.485Z",
+    "user": "lehrer",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-15T10:43:50.008Z",
+    "user": "lehrer",
+    "message": "VM mansourehalmalinux gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T10:45:30.940Z",
+    "user": "lehrer",
+    "message": "VM mansourehkali-Kali gestoppt"
+  },
+  {
+    "timestamp": "2025-12-15T10:46:23.508Z",
+    "user": "schueler",
+    "message": "Benutzer schueler eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:55:13.589Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:55:52.248Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:56:24.501Z",
+    "user": "schueler",
+    "message": "Benutzer schueler eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:57:05.931Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-15T10:57:22.350Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-16T08:15:25.098Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-16T08:16:45.337Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-16T08:24:03.377Z",
+    "user": "admin",
+    "message": "Todo hinzugefügt: start vm"
+  },
+  {
+    "timestamp": "2025-12-16T08:24:23.038Z",
+    "user": "admin",
+    "message": "VM mansourehkali-Kali gestartet"
+  },
+  {
+    "timestamp": "2025-12-16T08:24:55.066Z",
+    "user": "lehrer",
+    "message": "Benutzer lehrer eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-16T08:25:43.193Z",
+    "user": "schueler",
+    "message": "Benutzer schueler eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-16T08:27:41.768Z",
+    "user": "admin",
+    "message": "Benutzer admin eingeloggt"
+  },
+  {
+    "timestamp": "2025-12-16T08:27:47.059Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestoppt"
+  },
+  {
+    "timestamp": "2025-12-16T08:27:50.353Z",
+    "user": "admin",
+    "message": "VM mansourehkali-Kali gestoppt"
+  },
+  {
+    "timestamp": "2025-12-16T09:00:44.601Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-16T09:01:35.495Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestoppt"
+  },
+  {
+    "timestamp": "2025-12-16T09:02:52.628Z",
+    "user": "admin",
+    "message": "VM mansourehalmalinux gestartet"
+  },
+  {
+    "timestamp": "2025-12-16T09:14:58.685Z",
+    "user": "admin",
+    "message": "Todo 1 aktualisiert"
+  }
+]
